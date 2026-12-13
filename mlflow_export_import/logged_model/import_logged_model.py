@@ -40,6 +40,8 @@ def import_logged_model(
     :param model_type: Type of logged model to a run. Possible values output or input.
     :param step: Step to add Logged Model to run.
     :param mlflow_client: MLflow client.
+    :return: Destination model, run and experiment metadata on success, or
+             version information when logged models are unsupported.
     """
     if not has_logged_model_support():
         _logger.warning(f"Logged models are not supported in this MLflow version {mlflow.__version__} (requires 3.0+).")
@@ -102,6 +104,15 @@ def import_logged_model(
         import traceback
         traceback.print_exc()
         raise MlflowExportImportException(e, f"Importing logged-model {src_logged_model_dct['name']} of experiment '{exp.name}' failed")
+
+    return {
+        "run_id": run_id,
+        "model_id": logged_model.model_id,
+        "experiment_id": exp.experiment_id,
+        "experiment_name": exp.name,
+        "model_name": logged_model.name,
+        "status": "success",
+    }
 
 
 @click.command()

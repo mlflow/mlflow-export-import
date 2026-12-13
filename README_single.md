@@ -563,6 +563,18 @@ Imports a Logged Model from a directory. Reads the manifest file to import the l
 
 The run will be created for the logged models if associated to import metrics, datasets, inputs.
 
+In Python, use the returned destination IDs to look up the imported model and run
+without searching by name. The result also includes `experiment_id`,
+`experiment_name`, `model_name` and `status`.
+
+```python
+from mlflow_export_import.logged_model.import_logged_model import import_logged_model
+
+result = import_logged_model("exported-logged-model", "logged-model")
+if not result.get("unsupported"):
+    print(result["model_id"], result["run_id"])
+```
+
 #### Usage
 ```
  import-logged-model --help
