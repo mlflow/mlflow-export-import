@@ -1,6 +1,6 @@
 from mlflow_export_import.run.export_run import export_run
 from mlflow_export_import.run.import_run import import_run
-from tests.open_source.oss_utils_test import create_simple_run, mk_dst_experiment_name
+from tests.open_source.oss_utils_test import create_experiment, create_simple_run, mk_dst_experiment_name
 from tests.utils_test import create_output_dir
 from tests.compare_utils import compare_runs
 from tests.open_source.init_tests import mlflow_context
@@ -40,6 +40,20 @@ def _init_run_test(mlflow_context,
 def test_run_basic(mlflow_context):
     run1, run2 = _init_run_test(mlflow_context, "test_run_basic")
     compare_runs(mlflow_context, run1, run2)
+
+
+def test_run_preserves_timestamps(mlflow_context):
+    client = mlflow_context.client_src
+    exp = create_experiment(client)
+    run = client.create_run(exp.experiment_id, start_time=1700000000000)
+    client.set_terminated(run.info.run_id, "FINISHED", end_time=1700000012345)
+    export_run(run.info.run_id, mlflow_context.output_run_dir, mlflow_client=client)
+    imported, _ = import_run(
+        mlflow_context.output_run_dir, mk_dst_experiment_name(exp.name),
+        mlflow_client=mlflow_context.client_dst,
+    )
+    assert imported.info.start_time == 1700000000000
+    assert imported.info.end_time == 1700000012345
 
 
 def test_run_with_source_tags(mlflow_context):
