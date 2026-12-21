@@ -72,7 +72,8 @@ def import_run(
     src_run_dct = io_utils.read_file_mlflow(src_run_path)
     in_databricks = "DATABRICKS_RUNTIME_VERSION" in os.environ
 
-    run = mlflow_client.create_run(exp.experiment_id)
+    info = src_run_dct['info']
+    run = mlflow_client.create_run(exp.experiment_id, start_time=info.get('start_time'))
     run_id = run.info.run_id
     try:
         run_data_importer.import_run_data(
@@ -114,7 +115,7 @@ def import_run(
                     step=model["step"],
                 )
         default_status = RunStatus.to_string(RunStatus.FINISHED)
-        mlflow_client.set_terminated(run_id, src_run_dct.get("info", default_status).get("status", default_status))
+        mlflow_client.set_terminated(run_id, info.get("status", default_status), end_time=info.get("end_time"))
         run = mlflow_client.get_run(run_id)
         if src_run_dct["info"]["lifecycle_stage"] == LifecycleStage.DELETED:
             mlflow_client.delete_run(run.info.run_id)
